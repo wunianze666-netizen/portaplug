@@ -17,7 +17,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/*.test.js",
     "bench": "node scripts/bench.js",
     "demo": "node scripts/record-demo.js",
     "preview": "node scripts/social-preview.js"
