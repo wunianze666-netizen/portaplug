@@ -1,0 +1,73 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['18', '20', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm test
+
+  smoke:
+    # Convert a real plugin from the official corpus with no Claude Code
+    # installed: this is the zero-config path, end to end, with no account.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Clone the official plugin corpus
+        run: git clone --depth 1 https://github.com/openai/plugins.git /tmp/corpus
+      - name: Inspect a real plugin
+        run: node bin/portaplug.js inspect /tmp/corpus/plugins/notion
+      - name: Convert it for every host
+        run: node bin/portaplug.js convert /tmp/corpus/plugins/figma --all-targets --out /tmp/out
+      - name: Converted output exists
+        run: test -f /tmp/out/claude-code/figma/.claude-plugin/plugin.json
+      - name: Nested skills are declared explicitly
+        run: |
+          node bin/portaplug.js convert /tmp/corpus/plugins/data-analytics \
+            --target claude-code --out /tmp/out/da --quiet
+          node -e '
+            const m = require("/tmp/out/da/.claude-plugin/plugin.json");
+            if (!Array.isArray(m.skills) || !m.skills.length) {
+              console.error("expected nested skill dirs to be declared"); process.exit(1);
+            }
+            console.log("nested skills:", m.skills.join(", "));'
+
+  bench:
+    # The benchmark needs the real Claude Code CLI to validate. Without it the
+    # run reports conversion only, so it is not allowed to gate on a result it
+    # cannot measure.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Clone the official plugin corpus
+        run: git clone --depth 1 https://github.com/openai/plugins.git /tmp/corpus
+      - name: Run the benchmark
+        run: node scripts/bench.js --corpus /tmp/corpus --out /tmp/BENCHMARK.md --json /tmp/benchmark.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark
+          path: |
+            /tmp/BENCHMARK.md
+            /tmp/benchmark.json

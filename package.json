@@ -1,0 +1,42 @@
+{
+  "name": "portaplug",
+  "version": "0.1.0",
+  "description": "Run and convert OpenAI/Codex plugins on agents that are not ChatGPT.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "portaplug": "bin/portaplug.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "bench": "node scripts/bench.js",
+    "demo": "node scripts/record-demo.js",
+    "preview": "node scripts/social-preview.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wunianze666-netizen/portaplug.git"
+  },
+  "keywords": [
+    "openai-plugins",
+    "codex-plugins",
+    "claude-code",
+    "agent-skills",
+    "mcp",
+    "plugin-converter",
+    "interoperability"
+  ],
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "gifenc": "^1.0.3"
+  }
+}
