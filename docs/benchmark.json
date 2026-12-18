@@ -105,7 +105,7 @@
         "apps": {
           "level": "unsupported",
           "evidence": "measured",
-          "note": ".app.json binds to an OpenAI-hosted connector id (connector_*). Claude Code has no equivalent registry, so the binding is dropped. Skills that call those tools will find them missing."
+          "note": ".app.json binds to an OpenAI-hosted app or connector by id (asdk_app_*, connector_*). Claude Code has no equivalent registry, so the binding is dropped. Skills that call those tools will find them missing."
         }
       }
     },

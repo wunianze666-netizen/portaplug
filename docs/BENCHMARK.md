@@ -101,7 +101,7 @@ own code path is tested end to end, but no real model or host ran it here.
 
 ## What never transfers
 
-`.app.json` binds a plugin to an OpenAI-hosted connector by id (`connector_*`).
+`.app.json` binds a plugin to an OpenAI-hosted app or connector by id (mostly `asdk_app_*` and `connector_*`).
 No host outside OpenAI products has that registry, so the binding is always dropped.
 A skill that calls such a connector's tools will find them missing. portaplug reports
 this per plugin rather than failing quietly.
