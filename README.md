@@ -95,7 +95,16 @@ sessions and asks the model to name its own skills:
 
 That covers 134 skills across adobe, build-web-data-visualization,
 codex-security, expo, life-science-research, openai-ads-conversions, remotion
-and superpowers. Reproduce with `npm run bench -- --exec 8`.
+and superpowers, each passing on the first attempt. Reproduce with
+`npm run bench -- --exec 8`.
+
+A session depends on a model answering a prompt, so the probe retries up to
+three times and reports the attempt count. Retrying can only clear a spurious
+failure; it cannot invent a skill, because the check looks for the host's own
+`<plugin>:<skill>` names in the session output. One earlier run did record a
+false 0/14 for superpowers: `claude --plugin-dir <missing-dir>` exits 0 and
+loads nothing, so a cleaned-up work directory read as "no skills live". The
+benchmark now refuses to report a result it could not measure.
 
 ### Per-host support
 

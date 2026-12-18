@@ -83,9 +83,18 @@ function validate(dir, { strict = false } = {}) {
  * to name its own skills. Confirms the surfaces are live in a session, not just
  * accepted by the validator.
  *
- * Returns { ok, found, expected, sample } or { ok: false, error }.
+ * A session depends on a model answering a prompt, so a single run can fail for
+ * reasons that have nothing to do with the conversion (a dropped request, a
+ * model that answers in prose). The probe therefore retries, and reports the
+ * best result it saw along with how many attempts it took. Retrying can only
+ * turn a spurious failure into a pass; it cannot invent a skill that the host
+ * never loaded, because the check is for the host's own `<plugin>:<skill>`
+ * names in the session output.
+ *
+ * Returns { ok, found, expected, attempts } or { ok: null, reason } when the
+ * probe could not be run at all.
  */
-function execProbe(outDir, plugin) {
+function execProbe(outDir, plugin, { attempts = 3 } = {}) {
   const expected = plugin.skills.map((s) => s.id);
   if (!expected.length) return { ok: null, reason: 'no skills to probe' };
 
@@ -98,24 +107,36 @@ function execProbe(outDir, plugin) {
 
   const prompt = 'List the exact names of every skill you have available, one per line, '
     + 'with no other text. Do not use any tools.';
-  try {
-    const out = execFileSync('claude', ['--plugin-dir', outDir, '-p', prompt], {
-      encoding: 'utf8',
-      stdio: ['pipe', 'pipe', 'pipe'],
-      timeout: 180000,
-      maxBuffer: 8 * 1024 * 1024,
-    });
+
+  let best = { ok: false, found: -1, expected: expected.length };
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    let out = '';
+    let error = null;
+    try {
+      out = execFileSync('claude', ['--plugin-dir', outDir, '-p', prompt], {
+        encoding: 'utf8',
+        stdio: ['pipe', 'pipe', 'pipe'],
+        timeout: 180000,
+        maxBuffer: 8 * 1024 * 1024,
+      });
+    } catch (err) {
+      error = (err.stderr || err.message || '').slice(0, 200);
+    }
     // The session namespaces skills as `<plugin>:<skill>`.
-    const found = expected.filter((id) => out.includes(`${plugin.name}:${id}`));
-    return {
-      ok: found.length === expected.length,
-      found: found.length,
-      expected: expected.length,
-      missing: expected.filter((id) => !found.includes(id)).slice(0, 5),
-    };
-  } catch (err) {
-    return { ok: false, error: (err.stderr || err.message || '').slice(0, 200) };
+    const found = error ? [] : expected.filter((id) => out.includes(`${plugin.name}:${id}`));
+    if (found.length > best.found) {
+      best = {
+        ok: found.length === expected.length,
+        found: found.length,
+        expected: expected.length,
+        missing: expected.filter((id) => !found.includes(id)).slice(0, 5),
+        attempts: attempt,
+        ...(error ? { error } : {}),
+      };
+    }
+    if (best.ok) break;
   }
+  return best;
 }
 
 function firstProblem(report) {

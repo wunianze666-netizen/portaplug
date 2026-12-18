@@ -87,7 +87,13 @@ portaplug rescue ~/Downloads/my-plugin.zip
 
 覆盖 adobe、build-web-data-visualization、codex-security、expo、
 life-science-research、openai-ads-conversions、remotion 和 superpowers
-共 134 个 skills。复现命令：`npm run bench -- --exec 8`。
+共 134 个 skills，且全部在第一次尝试即通过。复现命令：`npm run bench -- --exec 8`。
+
+会话依赖模型回答提示词，因此探针最多重试三次并记录尝试次数。重试只能排除偶发失败，
+不可能凭空造出 skill——因为判定依据是会话输出里宿主自己的 `<plugin>:<skill>` 名称。
+此前有一次运行确实记录了 superpowers 的假性 0/14：`claude --plugin-dir <不存在的目录>`
+会以 0 退出且什么都不加载，于是被清理掉的工作目录被读成了「没有 skill 可用」。
+现在基准测试会拒绝报告自己无法测量的结果。
 
 ### 各宿主支持情况
 

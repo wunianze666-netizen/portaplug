@@ -1,0 +1,2129 @@
+{
+  "env": {
+    "date": "2026-12-18",
+    "corpus": "github.com/openai/plugins",
+    "corpusCommit": "9eb71b6f05d57134d5f7ec35875f9e6bf0338eb4",
+    "plugins": 65,
+    "node": "v26.9.0",
+    "claudeCode": "2.1.332 (Claude Code)",
+    "platform": "darwin arm64",
+    "hostsInstalled": {
+      "claude-code": true,
+      "codex": false,
+      "cursor": false,
+      "opencode": false,
+      "ollama": false
+    }
+  },
+  "summary": {
+    "total": 65,
+    "parsed": 65,
+    "converted": 65,
+    "validated": 65,
+    "strict": 65,
+    "surfacesMatch": 65,
+    "surfaceTotals": {
+      "skills": 561,
+      "commands": 42,
+      "agents": 9,
+      "mcpServers": 34,
+      "hooks": 1,
+      "apps": 73
+    },
+    "loadedTotals": {
+      "skills": 561,
+      "commands": 42,
+      "agents": 9,
+      "mcpServers": 34
+    },
+    "exec": {
+      "sampled": 8,
+      "measured": 8,
+      "unmeasurable": 0,
+      "allSkillsLive": 8,
+      "failed": 0
+    }
+  },
+  "targets": {
+    "claude-code": {
+      "ok": 65,
+      "fail": 0,
+      "failures": []
+    },
+    "codex": {
+      "ok": 65,
+      "fail": 0,
+      "failures": []
+    },
+    "cursor": {
+      "ok": 65,
+      "fail": 0,
+      "failures": []
+    },
+    "opencode": {
+      "ok": 65,
+      "fail": 0,
+      "failures": []
+    },
+    "openai-compatible": {
+      "ok": 65,
+      "fail": 0,
+      "failures": []
+    }
+  },
+  "capabilities": [
+    {
+      "target": "claude-code",
+      "label": "Claude Code",
+      "runnable": true,
+      "support": {
+        "skills": {
+          "level": "native",
+          "evidence": "measured",
+          "note": "skills/<name>/SKILL.md is the same layout on both sides; files are copied byte-for-byte."
+        },
+        "commands": {
+          "level": "native",
+          "evidence": "measured",
+          "note": "commands/*.md loads as a slash command. A file without frontmatter loads but validates with a warning."
+        },
+        "agents": {
+          "level": "mapped",
+          "evidence": "measured",
+          "note": "agents/*.md is the same shape, but Claude Code expects name/description frontmatter; portaplug adds it when the source file has none."
+        },
+        "mcpServers": {
+          "level": "mapped",
+          "evidence": "measured",
+          "note": "stdio and http servers both load. Plugin-relative paths are rebased onto ${CLAUDE_PLUGIN_ROOT}; Codex-only keys (oauth_resource, env_vars, tool_timeout_sec) are preserved but not interpreted by Claude Code."
+        },
+        "hooks": {
+          "level": "mapped",
+          "evidence": "measured",
+          "note": "hooks.json uses the same event/matcher shape. Plugin-relative hook commands are rebased onto ${CLAUDE_PLUGIN_ROOT}."
+        },
+        "apps": {
+          "level": "unsupported",
+          "evidence": "measured",
+          "note": ".app.json binds to an OpenAI-hosted connector id (connector_*). Claude Code has no equivalent registry, so the binding is dropped. Skills that call those tools will find them missing."
+        }
+      }
+    },
+    {
+      "target": "codex",
+      "label": "Codex CLI",
+      "runnable": false,
+      "support": {
+        "skills": {
+          "level": "native",
+          "evidence": "reported",
+          "note": "Source format equals target format; the tree is copied unchanged."
+        },
+        "commands": {
+          "level": "native",
+          "evidence": "reported",
+          "note": "Source format equals target format; the tree is copied unchanged."
+        },
+        "agents": {
+          "level": "native",
+          "evidence": "reported",
+          "note": "Source format equals target format; the tree is copied unchanged."
+        },
+        "mcpServers": {
+          "level": "native",
+          "evidence": "reported",
+          "note": "Source format equals target format; the tree is copied unchanged."
+        },
+        "hooks": {
+          "level": "native",
+          "evidence": "reported",
+          "note": "Source format equals target format; the tree is copied unchanged."
+        },
+        "apps": {
+          "level": "native",
+          "evidence": "reported",
+          "note": "The connector binding is preserved, but it only resolves inside OpenAI products signed in to that connector."
+        }
+      }
+    },
+    {
+      "target": "cursor",
+      "label": "Cursor",
+      "runnable": false,
+      "support": {
+        "skills": {
+          "level": "lossy",
+          "evidence": "reported",
+          "note": "Each skill becomes a .cursor/rules/<name>.mdc rule. The instructions transfer, but a rule is context, not an invocable unit: Cursor has no skill namespace and bundled scripts are not run for you."
+        },
+        "commands": {
+          "level": "lossy",
+          "evidence": "reported",
+          "note": "Written as rules with alwaysApply: false. Cursor has no slash-command registry, so they are no longer invoked by name."
+        },
+        "agents": {
+          "level": "lossy",
+          "evidence": "reported",
+          "note": "Written as rules. Cursor has no per-plugin subagent registry, so an agent becomes advisory context rather than a dispatchable agent."
+        },
+        "mcpServers": {
+          "level": "mapped",
+          "evidence": "reported",
+          "note": "Written to .cursor/mcp.json, which uses the same mcpServers shape."
+        },
+        "hooks": {
+          "level": "unsupported",
+          "evidence": "reported",
+          "note": "Cursor project rules have no tool-event hook equivalent, so hooks.json is dropped."
+        },
+        "apps": {
+          "level": "unsupported",
+          "evidence": "reported",
+          "note": "No connector registry outside OpenAI products."
+        }
+      }
+    },
+    {
+      "target": "opencode",
+      "label": "OpenCode",
+      "runnable": false,
+      "support": {
+        "skills": {
+          "level": "native",
+          "evidence": "reported",
+          "note": "OpenCode implements the Agent Skills layout (<id>/SKILL.md) and also scans .claude/skills, so skill files transfer unchanged."
+        },
+        "commands": {
+          "level": "mapped",
+          "evidence": "reported",
+          "note": "Written to .opencode/command/<id>.md, OpenCode's own custom-command location."
+        },
+        "agents": {
+          "level": "mapped",
+          "evidence": "reported",
+          "note": "Written to .opencode/agent/<id>.md. OpenCode agents take their own frontmatter; portaplug supplies description only."
+        },
+        "mcpServers": {
+          "level": "mapped",
+          "evidence": "reported",
+          "note": "Rewritten into opencode.json mcp.servers: stdio becomes {type:\"local\", command:[...]}, http becomes {type:\"remote\", url}."
+        },
+        "hooks": {
+          "level": "unsupported",
+          "evidence": "reported",
+          "note": "OpenCode hooks are JS/TS plugin callbacks, not declarative JSON. A hooks.json script cannot be expressed without writing a plugin module, so it is dropped and reported."
+        },
+        "apps": {
+          "level": "unsupported",
+          "evidence": "reported",
+          "note": "No connector registry outside OpenAI products."
+        }
+      }
+    },
+    {
+      "target": "openai-compatible",
+      "label": "OpenAI-compatible endpoint",
+      "runnable": true,
+      "support": {
+        "skills": {
+          "level": "mapped",
+          "evidence": "verified-plumbing",
+          "note": "Skills are assembled into system.md as a progressive-disclosure index: each skill's name and description is listed, and the model is told to read the full SKILL.md on demand. Verified that the prompt carries every skill and reaches the endpoint; no real model was run, and whether a model follows the index depends on the model."
+        },
+        "commands": {
+          "level": "mapped",
+          "evidence": "verified-plumbing",
+          "note": "Listed in system.md as invocable by name. There is no command registry in a plain chat loop, so the model treats them as instructions. Verified that they are listed in the prompt."
+        },
+        "agents": {
+          "level": "lossy",
+          "evidence": "verified-plumbing",
+          "note": "Agent prompts are bundled and listed, but a plain chat loop has no subagent dispatch, so they cannot run as separate agents. Verified that they are written to the bundle; they cannot be executed as agents here."
+        },
+        "mcpServers": {
+          "level": "mapped",
+          "evidence": "verified-plumbing",
+          "note": "stdio servers are started over the MCP stdio protocol and their tools are offered to the model as function-calling tools. Verified end to end against a real MCP server and a stub endpoint, including a full tool-call round trip. http servers are listed but not proxied, and OAuth-gated ones need credentials portaplug does not supply."
+        },
+        "hooks": {
+          "level": "unsupported",
+          "evidence": "verified-plumbing",
+          "note": "A plain chat loop has no tool-event lifecycle to hook, so hooks.json is dropped. Verified that conversion drops and reports it."
+        },
+        "apps": {
+          "level": "unsupported",
+          "evidence": "verified-plumbing",
+          "note": "No connector registry outside OpenAI products. Verified that conversion drops and reports the binding."
+        }
+      }
+    }
+  ],
+  "exec": [
+    {
+      "plugin": "adobe",
+      "ok": true,
+      "found": 6,
+      "expected": 6,
+      "missing": [],
+      "attempts": 1
+    },
+    {
+      "plugin": "build-web-data-visualization",
+      "ok": true,
+      "found": 18,
+      "expected": 18,
+      "missing": [],
+      "attempts": 1
+    },
+    {
+      "plugin": "codex-security",
+      "ok": true,
+      "found": 20,
+      "expected": 20,
+      "missing": [],
+      "attempts": 1
+    },
+    {
+      "plugin": "expo",
+      "ok": true,
+      "found": 13,
+      "expected": 13,
+      "missing": [],
+      "attempts": 1
+    },
+    {
+      "plugin": "life-science-research",
+      "ok": true,
+      "found": 50,
+      "expected": 50,
+      "missing": [],
+      "attempts": 1
+    },
+    {
+      "plugin": "openai-ads-conversions",
+      "ok": true,
+      "found": 1,
+      "expected": 1,
+      "missing": [],
+      "attempts": 1
+    },
+    {
+      "plugin": "remotion",
+      "ok": true,
+      "found": 12,
+      "expected": 12,
+      "missing": [],
+      "attempts": 1
+    },
+    {
+      "plugin": "superpowers",
+      "ok": true,
+      "found": 14,
+      "expected": 14,
+      "missing": [],
+      "attempts": 1
+    }
+  ],
+  "plugins": [
+    {
+      "plugin": "adobe",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 6,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 6,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"app-69312da8e4dc81919370cb86fd172b6c\" (asdk_app_69312da8e4dc81919370cb86fd172b6c): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "airtable",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 3,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 3,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"airtable\" (asdk_app_693ca6ce2db08191bb52d66743c65184): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "atlassian-rovo",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"atlassian-rovo\" (connector_692de805e3ec8191834719067174a384): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "boltz-api-cli",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 8,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 8,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "build-ios-apps",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 9,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 9,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "build-macos-apps",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 11,
+        "commands": 3,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 11,
+        "commands": 3,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "build-web-apps",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 6,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 6,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "build-web-data-visualization",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 18,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 18,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "canva",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 8,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 8,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"canva\" (connector_68df33b1a2d081918778431a9cfca8ba): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "chatcut",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 1,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 1,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "circleci",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 4,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 4,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "clickup",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"clickup\" (asdk_app_69431e6d26b88191b4029488aeb42f5b): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "cloudflare",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 9,
+        "commands": 2,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 9,
+        "commands": 2,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "coderabbit",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 1,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 1,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "codex-security",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 20,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 3
+      },
+      "loaded": {
+        "skills": 20,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"linear\" (asdk_app_69a089a326dc8191b32a3f2553f5be2c): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"github\" (connector_76869538009648d5b282a4bb21c3d157): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"atlassian\" (connector_692de805e3ec8191834719067174a384): OpenAI connector binding has no Claude Code equivalent",
+        "manifest: manifest keys with no Claude Code equivalent were dropped: codexSecurity"
+      ]
+    },
+    {
+      "plugin": "consensus",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"app-6943e6f4a928819195962de16fb9ffe4\" (asdk_app_6943e6f4a928819195962de16fb9ffe4): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "creative-production",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 2,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 2,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "data-analytics",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 18,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 23
+      },
+      "loaded": {
+        "skills": 18,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"slack\" (asdk_app_69a1d78e929881919bba0dbda1f6436d): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"teams\" (connector_246af0940da3457da0e751171dc1ce60): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"notion\" (asdk_app_69c18c28f1188191bf5b8445c4ab0a2e): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"gmail\" (connector_2128aebfecb84f64a069897515042a44): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"outlook_email\" (connector_4aaab2856305417b993eca9a216aaf6e): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"outlook_calendar\" (connector_e6a7394682e24467ac68c60696f275a4): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"google_calendar\" (connector_947e0d954944416db111db556030eea6): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"google_drive\" (connector_5f3c8c41a1e54ad7a76272c89e2554fa): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"databricks\" (templated_apps_Databricks): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"bigquery\" (connector_7c3f2c8cdbf64bb0b183ff52f527a06e): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"snowflake\" (templated_apps_69ebf5c883c881919ef2719759f226f6): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"sharepoint\" (connector_1e4f6a44acf14e3ca1d96672f8c945bc): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"github\" (connector_76869538009648d5b282a4bb21c3d157): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"statsig\" (asdk_app_6967f065ac9481918969c660ff7686e9): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"sites\" (connector_20205bf7d4e99a89d7154bb849718324): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"hex\" (connector_690a9430a270819196671dcb4c95898e): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"deepnote\" (asdk_app_69fb51f9519081919c1f3e44ea9a5a05): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"amplitude\" (connector_690e2dabf430819196f8b3701ec838ec): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"mixpanel\" (asdk_app_69b2e9aed45c8191b254b207dfcc2bb4): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"posthog\" (asdk_app_699caef2d680819188727b0ddbb349dd): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"omni-analytics\" (asdk_app_694e8b8715108191a49fe2db4398d9e2): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"metabase\" (templated_apps_6a044bbb47ec819193270b902fa5cd03): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"thoughtspot\" (asdk_app_69d8425f7a1c8191a438821b9c553b79): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "datadog",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"datadog\" (asdk_app_69e8c7f174a08191a28b6da96c8062c4): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "daybreak-red-team",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 5,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 5,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "defense-factory",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 17,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 17,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "manifest: manifest keys with no Claude Code equivalent were dropped: codexSecurity"
+      ]
+    },
+    {
+      "plugin": "dropbox",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 6,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 6,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"app-69b31dc2110c8191b8b47dc98fe5a052\" (asdk_app_69b31dc2110c8191b8b47dc98fe5a052): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "expo",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 13,
+        "commands": 1,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 13,
+        "commands": 1,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "figma",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 12,
+        "commands": 4,
+        "agents": 4,
+        "mcpServers": 1,
+        "hooks": 1,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 12,
+        "commands": 4,
+        "agents": 4,
+        "mcpServers": 1,
+        "hooks": 1
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"figma\" (connector_68df038e0ba48191908c8434991bbac2): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "game-studio",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 9,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 9,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "github",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 2
+      },
+      "loaded": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"github\" (connector_76869538009648d5b282a4bb21c3d157): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"github-enterprise\" (templated_apps_GitHubEnterprise): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "gmail",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"gmail\" (connector_2128aebfecb84f64a069897515042a44): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "google-calendar",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"google-calendar\" (connector_947e0d954944416db111db556030eea6): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "google-drive",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 5,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 5,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"google-drive\" (connector_5f3c8c41a1e54ad7a76272c89e2554fa): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "granola",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"granola\" (asdk_app_697761cab6f48191b5ed345919a3ce8b): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "higgsfield",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 3,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 3,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"app-6a3293e129088191abf0875820e839da\" (asdk_app_6a3293e129088191abf0875820e839da): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "hyperframes",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 5,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 5,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "life-science-research",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 50,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 50,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "linear",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"linear\" (asdk_app_69a089a326dc8191b32a3f2553f5be2c): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "lovable",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"lovable\" (asdk_app_693a0a79ffe48191901173077edcf914): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "magicpath",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 1,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 1,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "mixpanel-headless",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 4,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 4,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "monday-com",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"monday-com\" (connector_690aabb71bf481918b8d5b614ed3fd4c): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "ngs-analysis",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 18,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 18,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "notion",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 4,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 4,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"notion\" (asdk_app_69c18c28f1188191bf5b8445c4ab0a2e): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "nvidia",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 12,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 12,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "openai-ads-conversions",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 1,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 1,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "openai-developers",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 5,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 5,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"openai-platform\" (connector_2de447f3f15448ebab48783d7e4f5d81): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "outlook-calendar",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"outlook-calendar\" (connector_e6a7394682e24467ac68c60696f275a4): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "outlook-email",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"outlook-email\" (connector_4aaab2856305417b993eca9a216aaf6e): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "plugin-eval",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 5,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 5,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "posthog",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 1,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 1,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"posthog\" (asdk_app_699caef2d680819188727b0ddbb349dd): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "product-design",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 10,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 10,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "public-equity-investing",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 23,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 15
+      },
+      "loaded": {
+        "skills": 23,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"slack\" (asdk_app_69a1d78e929881919bba0dbda1f6436d): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"pitchbook\" (asdk_app_693850f6312c8191be5a026bf3538e80): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"factset\" (asdk_app_699727751b1c819193883394649579e2): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"morningstar\" (asdk_app_69248819fa4c81918047c4b42b1f8823): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"lseg\" (asdk_app_698aec3092e48191a4484b43a3fc79b8): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"s-p\" (asdk_app_6980f65d75b881918eaa6d65477d87c6): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"third-bridge\" (asdk_app_6983505f8b9c8191a2e6f104325b1f20): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"daloopa\" (connector_692f6343042c8191b6617e8352444692): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"quartr\" (asdk_app_69b2bc50b4c0819189d86013d62ecc71): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"alpaca\" (connector_691f721a77bc8191be115b65c85075c0): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"google_drive\" (connector_5f3c8c41a1e54ad7a76272c89e2554fa): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"gmail_connector\" (connector_2128aebfecb84f64a069897515042a44): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"outlook_email_connector\" (connector_4aaab2856305417b993eca9a216aaf6e): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"sharepoint_connector\" (connector_1e4f6a44acf14e3ca1d96672f8c945bc): OpenAI connector binding has no Claude Code equivalent",
+        "apps: dropped \"teams_connector\" (connector_246af0940da3457da0e751171dc1ce60): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "remotion",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 12,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 12,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "sentry",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 1,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 1,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "sharepoint",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"sharepoint\" (connector_1e4f6a44acf14e3ca1d96672f8c945bc): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "shopify",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 20,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 20,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"shopify\" (asdk_app_69e65c430b3081919aa4d962ab5d1698): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "slack",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"slack\" (asdk_app_69a1d78e929881919bba0dbda1f6436d): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "sofa",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 3,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 3,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "stripe",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 7,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 7,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"stripe\" (asdk_app_6983c208e5f8819196b7511519f97993): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "supabase",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 2,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 2,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"supabase\" (asdk_app_69d3e5ee6a708191baa733f7b8931995): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "superpowers",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 14,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 14,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "teams",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 0,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"teams\" (connector_246af0940da3457da0e751171dc1ce60): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "temporal",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 4,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 4,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "test-android-apps",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 2,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 2,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "twilio-developer-kit",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 55,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 55,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    },
+    {
+      "plugin": "vercel",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 54,
+        "commands": 6,
+        "agents": 3,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 54,
+        "commands": 6,
+        "agents": 3,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"vercel\" (connector_690a90ec05c881918afb6a55dc9bbaa1): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "zoom",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 53,
+        "commands": 26,
+        "agents": 2,
+        "mcpServers": 1,
+        "hooks": 0,
+        "apps": 1
+      },
+      "loaded": {
+        "skills": 53,
+        "commands": 26,
+        "agents": 2,
+        "mcpServers": 1,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": [
+        "apps: dropped \"zoom\" (asdk_app_69373a13116c819189d046aea1278836): OpenAI connector binding has no Claude Code equivalent"
+      ]
+    },
+    {
+      "plugin": "zotero",
+      "parsed": true,
+      "converted": true,
+      "validated": true,
+      "strict": true,
+      "surfacesMatch": true,
+      "counts": {
+        "skills": 1,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0,
+        "apps": 0
+      },
+      "loaded": {
+        "skills": 1,
+        "commands": 0,
+        "agents": 0,
+        "mcpServers": 0,
+        "hooks": 0
+      },
+      "notes": [],
+      "error": null,
+      "lossy": []
+    }
+  ]
+}
