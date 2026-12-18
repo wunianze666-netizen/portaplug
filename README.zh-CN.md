@@ -58,42 +58,24 @@ portaplug rescue ~/Downloads/my-plugin.zip
 
 ## 实测结果
 
-由 `npm run bench` 生成：该脚本会克隆
-[openai/plugins](https://github.com/openai/plugins) 并让整个语料库跑一遍 portaplug。
-下列数字来自那次运行，不是手写的。完整表格与逐插件明细见
-[docs/BENCHMARK.md](docs/BENCHMARK.md)。
+[基准报告](docs/BENCHMARK.md)和[原始数据](docs/benchmark.json)记录了 2026-12-18 的运行结果。
+语料来自官方 [openai/plugins](https://github.com/openai/plugins) 的提交 `9eb71b6`，共 65 个插件。
+宿主校验使用 Claude Code 2.1.332。
 
-语料库：65 个官方插件，commit `9eb71b6`，2026-12-18。宿主：Claude Code 2.1.332。
-
-| 检查项 | 结果 | |
-| --- | --- | --- |
-| portaplug 成功解析 | 65/65 | 100% |
-| 成功转换 | 65/65 | 100% |
-| 通过 `claude plugin validate` | 65/65 | 100% |
-| 通过 `claude plugin validate --strict` | 65/65 | 100% |
-| 宿主加载了全部声明的 surface | 65/65 | 100% |
-
-`validate` 是 Claude Code 自己的判定，不是 portaplug 的自我声明。最后一行把宿主实际
-加载的清单与每个插件声明的内容逐项比对：561 个 skills、42 个 commands、9 个 agents
-和 34 个 MCP server，全部对得上。
-
-**但通过校验不等于真的能跑**，所以基准测试还会启动真实的 Claude Code 会话，让模型说出
-自己拥有哪些 skills：
-
-| 执行探针 | 结果 |
+| 检查项 | 结果 |
 | --- | --- |
-| 抽样插件数 | 8 |
-| 全部 skills 在会话中可用 | 8/8 |
+| portaplug 解析 | 65/65 |
+| 转换到 Claude Code、Codex、Cursor、OpenCode 和 OpenAI-compatible | 每个目标 65/65 |
+| Claude Code 常规校验和严格校验 | 各 65/65 |
+| Claude Code 校验器清单与声明一致 | 65/65 |
+| 真实 Claude Code 会话中出现预期 skill 名称 | 抽样插件 8/8，skill 名称 134/134 |
 
-覆盖 adobe、build-web-data-visualization、codex-security、expo、
-life-science-research、openai-ads-conversions、remotion 和 superpowers
-共 134 个 skills，且全部在第一次尝试即通过。复现命令：`npm run bench -- --exec 8`。
+校验器清单覆盖 561 个 skill、42 个 command、9 个 agent 和 34 项 MCP server 配置。
+会话探针检查模型回复中的预期名称，实际调用 skill、MCP 和 hooks 均不在探针范围内。
+语料声明了一个 hook，其加载也未验证。宿主校验仅覆盖 Claude Code。
 
-会话依赖模型回答提示词，因此探针最多重试三次并记录尝试次数。重试只能排除偶发失败，
-不可能凭空造出 skill——因为判定依据是会话输出里宿主自己的 `<plugin>:<skill>` 名称。
-此前有一次运行确实记录了 superpowers 的假性 0/14：`claude --plugin-dir <不存在的目录>`
-会以 0 退出且什么都不加载，于是被清理掉的工作目录被读成了「没有 skill 可用」。
-现在基准测试会拒绝报告自己无法测量的结果。
+34 个插件共声明 73 个应用或连接器绑定。这些绑定在 Claude Code、Cursor、OpenCode
+和 OpenAI-compatible 运行器中不可用。
 
 ### 各宿主支持情况
 
@@ -108,7 +90,7 @@ life-science-research、openai-ads-conversions、remotion 和 superpowers
 | commands | native <sub>实测</sub> | native <sub>文档</sub> | lossy <sub>文档</sub> | mapped <sub>文档</sub> | mapped <sub>链路</sub> |
 | agents | mapped <sub>实测</sub> | native <sub>文档</sub> | lossy <sub>文档</sub> | mapped <sub>文档</sub> | lossy <sub>链路</sub> |
 | mcpServers | mapped <sub>实测</sub> | native <sub>文档</sub> | mapped <sub>文档</sub> | mapped <sub>文档</sub> | mapped <sub>链路</sub> |
-| hooks | mapped <sub>实测</sub> | native <sub>文档</sub> | dropped <sub>文档</sub> | dropped <sub>文档</sub> | dropped <sub>链路</sub> |
+| hooks | mapped <sub>未验证</sub> | native <sub>文档</sub> | dropped <sub>文档</sub> | dropped <sub>文档</sub> | dropped <sub>链路</sub> |
 | apps | dropped <sub>实测</sub> | native <sub>文档</sub> | dropped <sub>文档</sub> | dropped <sub>文档</sub> | dropped <sub>链路</sub> |
 
 - **native** —— 原样迁移
@@ -123,7 +105,7 @@ portaplug 会按它们的文档格式写出文件，但本地没有宿主加载�
 
 把上限说清楚：
 
-- **连接器绑定（`.app.json`）永远无法迁移。** 它通过 id 指向 OpenAI 托管的应用或连接器
+- **连接器绑定（`.app.json`）依赖 OpenAI 注册表。** 它通过 id 指向 OpenAI 托管的应用或连接器
   （语料库中共 73 个，主要是 `asdk_app_*` 和 `connector_*`），而 OpenAI 产品之外
   没有任何宿主拥有该注册表。
   调用这些连接器工具的 skill 会发现工具不存在。portaplug 丢弃该绑定并逐插件报告，

@@ -18,8 +18,8 @@ Re-run it yourself: the corpus is cloned at bench time, not vendored.
 ## Results on Claude Code
 
 `validate` and `strict` are Claude Code's own `claude plugin validate` verdicts, not portaplug's.
-`surfaces intact` compares the host's loaded inventory against what the plugin declares:
-every skill, command, agent and MCP server is accounted for.
+The inventory comparison covers skills, commands, agents and MCP server configurations
+listed by the validator.
 
 | check | result | |
 | --- | --- | --- |
@@ -27,34 +27,32 @@ every skill, command, agent and MCP server is accounted for.
 | converted | 65/65 | 100% |
 | validate (host) | 65/65 | 100% |
 | validate --strict (host) | 65/65 | 100% |
-| surfaces intact | 65/65 | 100% |
+| validator inventory matches | 65/65 | 100% |
 
-### Surfaces carried across
+### Surface inventory
 
-Declared by the plugins, and loaded by Claude Code after conversion.
-
-| surface | declared | loaded by host |
+| surface | declared | Claude Code validator inventory |
 | --- | --- | --- |
 | skills | 561 | 561 |
 | commands | 42 | 42 |
 | agents | 9 | 9 |
 | mcpServers | 34 | 34 |
-| hooks | 1 | 1 |
-| apps | 73 | not supported (see below) |
+| hooks | 1 | not verified |
+| apps | 73 | bindings unavailable (see below) |
 
 ### Failures
 
 None. All 65 plugins parsed, converted and passed the host's validation.
 
-### Execution probe
+### Skill visibility in real Claude Code sessions
 
-Validation is not execution. This starts a **real Claude Code session** against the
-converted plugin and asks the model to name its own skills, confirming the surfaces
-are live in a session. It calls a model, so it runs on a sample, not the whole corpus.
+The probe asks a model in each sampled session to list its available skills.
+It checks for the expected names in the response. Skill behavior, MCP calls and hooks
+were outside the scope of this probe.
 
-Sample: 8 plugins. All skills live in the session: **8/8** measured.
+Sample: 8 plugins. All expected skill names visible: **8/8** measured.
 
-| plugin | skills live | result |
+| plugin | skill names found | result |
 | --- | --- | --- |
 | adobe | 6/6 | pass |
 | build-web-data-visualization | 18/18 | pass |
@@ -67,17 +65,16 @@ Sample: 8 plugins. All skills live in the session: **8/8** measured.
 
 ## Conversion across all hosts
 
-Whether portaplug produces a complete conversion without error. For hosts that are
-not installed here, that is all this measures: the files are generated and shaped to
-the documented format, but no host loaded them.
+Conversion counts runs that generated output without error. The only host
+validation in this benchmark is the Claude Code check above.
 
 | host | converted | installed here | verdict |
 | --- | --- | --- | --- |
-| claude-code | 65/65 | yes | measured: 65/65 load on the host |
-| codex | 65/65 | no | conversion only; not executed here |
-| cursor | 65/65 | no | conversion only; not executed here |
-| opencode | 65/65 | no | conversion only; not executed here |
-| openai-compatible | 65/65 | no | conversion only; not executed here |
+| claude-code | 65/65 | yes | 65/65 passed host validation |
+| codex | 65/65 | no | conversion only |
+| cursor | 65/65 | no | conversion only |
+| opencode | 65/65 | no | conversion only |
+| openai-compatible | 65/65 | no | conversion only |
 
 ## Per-surface support
 
@@ -91,7 +88,7 @@ own code path is tested end to end, but no real model or host ran it here.
 | commands | native <sub>measured</sub> | native <sub>reported</sub> | lossy <sub>reported</sub> | mapped <sub>reported</sub> | mapped <sub>verified-plumbing</sub> |
 | agents | mapped <sub>measured</sub> | native <sub>reported</sub> | lossy <sub>reported</sub> | mapped <sub>reported</sub> | lossy <sub>verified-plumbing</sub> |
 | mcpServers | mapped <sub>measured</sub> | native <sub>reported</sub> | mapped <sub>reported</sub> | mapped <sub>reported</sub> | mapped <sub>verified-plumbing</sub> |
-| hooks | mapped <sub>measured</sub> | native <sub>reported</sub> | unsupported <sub>reported</sub> | unsupported <sub>reported</sub> | unsupported <sub>verified-plumbing</sub> |
+| hooks | mapped <sub>unverified</sub> | native <sub>reported</sub> | unsupported <sub>reported</sub> | unsupported <sub>reported</sub> | unsupported <sub>verified-plumbing</sub> |
 | apps | unsupported <sub>measured</sub> | native <sub>reported</sub> | unsupported <sub>reported</sub> | unsupported <sub>reported</sub> | unsupported <sub>verified-plumbing</sub> |
 
 - **native** — transfers as-is
@@ -99,14 +96,14 @@ own code path is tested end to end, but no real model or host ran it here.
 - **lossy** — part transfers, detail is lost
 - **unsupported** — the host has nowhere to put it, so it is dropped and reported
 
-## What never transfers
+## OpenAI app and connector bindings
 
 `.app.json` binds a plugin to an OpenAI-hosted app or connector by id (mostly `asdk_app_*` and `connector_*`).
-No host outside OpenAI products has that registry, so the binding is always dropped.
+Claude Code, Cursor, OpenCode and the OpenAI-compatible runner lack that registry.
 A skill that calls such a connector's tools will find them missing. portaplug reports
 this per plugin rather than failing quietly.
 
-Plugins in this corpus with a connector binding: 34/65.
+In this corpus, 34/65 plugins declare 73 app or connector bindings.
 
 <details><summary>Which ones</summary>
 
@@ -149,7 +146,7 @@ Plugins in this corpus with a connector binding: 34/65.
 
 ## Every plugin
 
-| plugin | skills | commands | agents | mcp | validate | strict | surfaces |
+| plugin | skills | commands | agents | mcp | validate | strict | validator inventory matches |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | adobe | 6 | 0 | 0 | 0 | pass | pass | pass |
 | airtable | 3 | 0 | 0 | 1 | pass | pass | pass |

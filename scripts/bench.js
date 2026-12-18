@@ -333,6 +333,8 @@ async function main() {
     }
     : null;
 
+  summary.hostValidationAvailable = canValidate;
+
   const json = {
     env, summary, targets: targetRuns, capabilities: capabilityMatrix(),
     exec: execResults, plugins: rows,
@@ -352,11 +354,15 @@ async function main() {
   }
 
   // Print the headline to stderr so CI logs show it.
+  const hostChecks = canValidate
+    ? `validate ${summary.validated}/${total} (${pct(summary.validated, total)})  `
+      + `strict ${summary.strict}/${total} (${pct(summary.strict, total)})  `
+      + `surfaces intact ${summary.surfacesMatch}/${total} (${pct(summary.surfacesMatch, total)})`
+    : 'validate/strict/surfaces: not measured (the `claude` CLI is not installed)';
   process.stderr.write(
     `\nparse ${summary.parsed}/${total} (${pct(summary.parsed, total)})  `
-    + `validate ${summary.validated}/${total} (${pct(summary.validated, total)})  `
-    + `strict ${summary.strict}/${total} (${pct(summary.strict, total)})  `
-    + `surfaces intact ${summary.surfacesMatch}/${total} (${pct(summary.surfacesMatch, total)})\n`,
+    + `convert ${summary.converted}/${total} (${pct(summary.converted, total)})  `
+    + `${hostChecks}\n`,
   );
   return 0;
 }
@@ -381,32 +387,39 @@ function renderMarkdown({ env, summary, targets, capabilities, plugins, exec = [
 
   L.push('## Results on Claude Code', '');
   L.push('`validate` and `strict` are Claude Code\'s own `claude plugin validate` verdicts, not portaplug\'s.');
-  L.push('`surfaces intact` compares the host\'s loaded inventory against what the plugin declares:');
-  L.push('every skill, command, agent and MCP server is accounted for.', '');
+  L.push('The inventory comparison covers skills, commands, agents and MCP server configurations');
+  L.push('listed by the validator.', '');
+  const hostAvailable = summary.hostValidationAvailable !== false;
+  const hostRow = (label, n) => (hostAvailable
+    ? `| ${label} | ${n}/${t} | ${pct(n, t)} |`
+    : `| ${label} | not measured | the \`claude\` CLI was not installed on this run |`);
   L.push('| check | result | |', '| --- | --- | --- |');
   L.push(`| parsed | ${summary.parsed}/${t} | ${pct(summary.parsed, t)} |`);
   L.push(`| converted | ${summary.converted}/${t} | ${pct(summary.converted, t)} |`);
-  L.push(`| validate (host) | ${summary.validated}/${t} | ${pct(summary.validated, t)} |`);
-  L.push(`| validate --strict (host) | ${summary.strict}/${t} | ${pct(summary.strict, t)} |`);
-  L.push(`| surfaces intact | ${summary.surfacesMatch}/${t} | ${pct(summary.surfacesMatch, t)} |`);
+  L.push(hostRow('validate (host)', summary.validated));
+  L.push(hostRow('validate --strict (host)', summary.strict));
+  L.push(hostRow('validator inventory matches', summary.surfacesMatch));
   L.push('');
+  if (!hostAvailable) {
+    L.push('The host checks need the `claude` CLI. Without it this run measures parsing and');
+    L.push('conversion only; it does not claim the plugins load.', '');
+  }
 
-  L.push('### Surfaces carried across', '');
-  L.push('Declared by the plugins, and loaded by Claude Code after conversion.', '');
-  L.push('| surface | declared | loaded by host |', '| --- | --- | --- |');
+  L.push('### Surface inventory', '');
+  L.push('| surface | declared | Claude Code validator inventory |', '| --- | --- | --- |');
   for (const s of ['skills', 'commands', 'agents', 'mcpServers']) {
-    L.push(`| ${s} | ${summary.surfaceTotals[s]} | ${summary.loadedTotals[s]} |`);
+    L.push(`| ${s} | ${summary.surfaceTotals[s]} | ${hostAvailable ? summary.loadedTotals[s] : 'not measured'} |`);
   }
-  for (const s of ['hooks', 'apps']) {
-    const note = s === 'apps' ? 'not supported (see below)' : `${summary.surfaceTotals[s]}`;
-    L.push(`| ${s} | ${summary.surfaceTotals[s]} | ${s === 'apps' ? note : summary.surfaceTotals[s]} |`);
-  }
+  L.push(`| hooks | ${summary.surfaceTotals.hooks} | not verified |`);
+  L.push(`| apps | ${summary.surfaceTotals.apps} | bindings unavailable (see below) |`);
   L.push('');
 
   const failures = plugins.filter((p) => p.error);
   L.push('### Failures', '');
   if (!failures.length) {
-    L.push(`None. All ${t} plugins parsed, converted and passed the host's validation.`, '');
+    L.push(hostAvailable
+      ? `None. All ${t} plugins parsed, converted and passed the host's validation.`
+      : `None. All ${t} plugins parsed and converted. Host validation did not run.`, '');
   } else {
     L.push('| plugin | failure |', '| --- | --- |');
     for (const f of failures) L.push(`| ${f.plugin} | ${f.error.replace(/\|/g, '\\|')} |`);
@@ -424,21 +437,21 @@ function renderMarkdown({ env, summary, targets, capabilities, plugins, exec = [
   }
 
   if (exec.length) {
-    L.push('### Execution probe', '');
-    L.push('Validation is not execution. This starts a **real Claude Code session** against the');
-    L.push('converted plugin and asks the model to name its own skills, confirming the surfaces');
-    L.push('are live in a session. It calls a model, so it runs on a sample, not the whole corpus.', '');
+    L.push('### Skill visibility in real Claude Code sessions', '');
+    L.push('The probe asks a model in each sampled session to list its available skills.');
+    L.push('It checks for the expected names in the response. Skill behavior, MCP calls and hooks');
+    L.push('were outside the scope of this probe.', '');
     const e = summary.exec;
     const measured = exec.filter((r) => r.ok === true || r.ok === false);
     const unmeasurable = exec.filter((r) => r.ok === null);
     L.push(
-      `Sample: ${e.sampled} plugins. All skills live in the session: `
+      `Sample: ${e.sampled} plugins. All expected skill names visible: `
       + `**${e.allSkillsLive}/${measured.length}** measured`
       + (unmeasurable.length ? `, ${unmeasurable.length} could not be measured` : '')
       + '.',
       '',
     );
-    L.push('| plugin | skills live | result |', '| --- | --- | --- |');
+    L.push('| plugin | skill names found | result |', '| --- | --- | --- |');
     for (const r of exec) {
       let result;
       if (r.ok === true) result = 'pass';
@@ -450,15 +463,14 @@ function renderMarkdown({ env, summary, targets, capabilities, plugins, exec = [
   }
 
   L.push('## Conversion across all hosts', '');
-  L.push('Whether portaplug produces a complete conversion without error. For hosts that are');
-  L.push('not installed here, that is all this measures: the files are generated and shaped to');
-  L.push('the documented format, but no host loaded them.', '');
+  L.push('Conversion counts runs that generated output without error. The only host');
+  L.push('validation in this benchmark is the Claude Code check above.', '');
   L.push('| host | converted | installed here | verdict |', '| --- | --- | --- | --- |');
   for (const [name, r] of Object.entries(targets)) {
     const installed = env.hostsInstalled[name === 'openai-compatible' ? 'ollama' : name];
-    const verdict = name === 'claude-code'
-      ? `measured: ${summary.validated}/${t} load on the host`
-      : 'conversion only; not executed here';
+    const verdict = name === 'claude-code' && hostAvailable
+      ? `${summary.validated}/${t} passed host validation`
+      : 'conversion only';
     L.push(`| ${name} | ${r.ok}/${r.ok + r.fail} | ${installed ? 'yes' : 'no'} | ${verdict} |`);
   }
   L.push('');
@@ -473,7 +485,9 @@ function renderMarkdown({ env, summary, targets, capabilities, plugins, exec = [
   for (const s of SURFACES) {
     const cells = capabilities.map((c) => {
       const cap = c.support[s];
-      return cap ? `${cap.level} <sub>${cap.evidence}</sub>` : '—';
+      if (s === 'hooks' && c.target === 'claude-code') return 'mapped <sub>unverified</sub>';
+      const evidence = !hostAvailable && c.target === 'claude-code' ? 'unverified' : cap?.evidence;
+      return cap ? `${cap.level} <sub>${evidence}</sub>` : '—';
     });
     L.push(`| ${s} | ${cells.join(' | ')} |`);
   }
@@ -484,17 +498,17 @@ function renderMarkdown({ env, summary, targets, capabilities, plugins, exec = [
   L.push('- **unsupported** — the host has nowhere to put it, so it is dropped and reported');
   L.push('');
 
-  L.push('## What never transfers', '');
-  L.push('`.app.json` binds a plugin to an OpenAI-hosted connector by id (`connector_*`).');
-  L.push('No host outside OpenAI products has that registry, so the binding is always dropped.');
+  L.push('## OpenAI app and connector bindings', '');
+  L.push('`.app.json` binds a plugin to an OpenAI-hosted app or connector by id (mostly `asdk_app_*` and `connector_*`).');
+  L.push('Claude Code, Cursor, OpenCode and the OpenAI-compatible runner lack that registry.');
   L.push('A skill that calls such a connector\'s tools will find them missing. portaplug reports');
   L.push('this per plugin rather than failing quietly.', '');
   const withApps = plugins.filter((p) => (p.counts?.apps ?? 0) > 0).map((p) => p.plugin);
-  L.push(`Plugins in this corpus with a connector binding: ${withApps.length}/${t}.`, '');
+  L.push(`In this corpus, ${withApps.length}/${t} plugins declare ${summary.surfaceTotals.apps} app or connector bindings.`, '');
   if (withApps.length) L.push(`<details><summary>Which ones</summary>\n\n${withApps.map((n) => `- ${n}`).join('\n')}\n\n</details>`, '');
 
   L.push('## Every plugin', '');
-  L.push('| plugin | skills | commands | agents | mcp | validate | strict | surfaces |');
+  L.push('| plugin | skills | commands | agents | mcp | validate | strict | validator inventory matches |');
   L.push('| --- | --- | --- | --- | --- | --- | --- | --- |');
   const mark = (v) => (v === true ? 'pass' : v === false ? '**fail**' : '—');
   for (const p of plugins) {
