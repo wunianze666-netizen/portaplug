@@ -139,8 +139,9 @@ measured.
 Be clear about the ceiling:
 
 - **Connector bindings (`.app.json`) never transfer.** They point at an
-  OpenAI-hosted connector by id (`connector_*`). 73 of these exist across the
-  corpus and no host outside OpenAI products has that registry. A skill that
+  OpenAI-hosted app or connector by id — the corpus holds 73 of them, mostly
+  `asdk_app_*` and `connector_*` — and no host outside OpenAI products has that
+  registry. A skill that
   calls such a connector's tools will find them missing. portaplug drops the
   binding and reports it per plugin instead of failing quietly.
 - **Hosted MCP servers still need their own auth.** Most official plugins point
